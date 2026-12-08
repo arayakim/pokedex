@@ -1,0 +1,3 @@
+module github.com/arayakim/pokedex
+
+go 1.27.4
