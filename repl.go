@@ -1,17 +1,19 @@
 package main
 
 import (
-    "strings"
-    "bufio"
-    "fmt"
-    "os"
+	"bufio"
+	"fmt"
+	"os"
+	"strings"
 )
 
 type cliCommand struct {
-    name        string
-    description string
-    callback    func() error
+	name        string
+	description string
+	callback    func() error
 }
+
+var commands map[string]cliCommand
 
 func cleanInput(text string) []string {
 	lowercaseString := strings.ToLower(text)
@@ -24,6 +26,18 @@ func cleanInput(text string) []string {
 }
 
 func startRepl() {
+	commands = map[string]cliCommand{
+		"exit": {
+			name:        "exit",
+			description: "Exit the Pokedex",
+			callback:    commandExit,
+		},
+		"help": {
+			name:        "help",
+			description: "Displays a help message",
+			callback:    commandHelp,
+		},
+	}
 	scanner := bufio.NewScanner(os.Stdin)
 
 	for {
@@ -35,9 +49,20 @@ func startRepl() {
 		words := cleanInput(text)
 
 		if len(words) == 0 {
-    		continue
+			continue
 		}
 
-		fmt.Println("Your command was:", words[0])
+		command, ok := commands[words[0]]
+
+		if !ok {
+			fmt.Println("Unknown command")
+			continue
+		}
+
+		err := command.callback()
+
+		if err != nil {
+			fmt.Println(err)
+		}
 	}
 }
