@@ -1,6 +1,11 @@
 package main
 
 func main() {
-	cfg := config{}
+	url := "https://pokeapi.co/api/v2/location-area/"
+
+	cfg := config{
+		next: &url,
+	}
+
 	startRepl(&cfg)
 }
