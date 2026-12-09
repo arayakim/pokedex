@@ -10,10 +10,12 @@ import (
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(*config) error
 }
 
-var commands map[string]cliCommand
+type config struct {
+	commands map[string]cliCommand
+}
 
 func cleanInput(text string) []string {
 	lowercaseString := strings.ToLower(text)
@@ -25,8 +27,8 @@ func cleanInput(text string) []string {
 	return stringSlice
 }
 
-func startRepl() {
-	commands = map[string]cliCommand{
+func startRepl(cfg *config) {
+	cfg.commands = map[string]cliCommand{
 		"exit": {
 			name:        "exit",
 			description: "Exit the Pokedex",
@@ -52,14 +54,14 @@ func startRepl() {
 			continue
 		}
 
-		command, ok := commands[words[0]]
+		command, ok := cfg.commands[words[0]]
 
 		if !ok {
 			fmt.Println("Unknown command")
 			continue
 		}
 
-		err := command.callback()
+		err := command.callback(cfg)
 
 		if err != nil {
 			fmt.Println(err)
