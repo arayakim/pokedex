@@ -10,12 +10,12 @@ import (
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(*config) error
+	callback    func(*config, ...string) error
 }
 
 type config struct {
 	commands map[string]cliCommand
-	next *string
+	next     *string
 	previous *string
 }
 
@@ -42,14 +42,19 @@ func startRepl(cfg *config) {
 			callback:    commandHelp,
 		},
 		"map": {
-    		name:        "map",
-      		description: "Displays the next 20 location areas",
-        	callback:    commandMap,
+			name:        "map",
+			description: "Displays the next 20 location areas",
+			callback:    commandMap,
 		},
 		"mapb": {
-    		name:        "mapb",
-      		description: "Displays the previous 20 location areas",
-        	callback:    commandMapB,
+			name:        "mapb",
+			description: "Displays the previous 20 location areas",
+			callback:    commandMapB,
+		},
+		"explore": {
+			name:        "explore",
+			description: "Explore a location area",
+			callback:    commandExplore,
 		},
 	}
 	scanner := bufio.NewScanner(os.Stdin)
@@ -73,7 +78,7 @@ func startRepl(cfg *config) {
 			continue
 		}
 
-		err := command.callback(cfg)
+		err := command.callback(cfg, words[1:]...)
 
 		if err != nil {
 			fmt.Println(err)

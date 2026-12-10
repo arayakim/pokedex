@@ -6,7 +6,7 @@ import (
 	"github.com/arayakim/pokedex/internal/pokeapi"
 )
 
-func commandMap(cfg *config) error {
+func commandMap(cfg *config, args ...string) error {
 	if cfg.next == nil {
 		return fmt.Errorf("no more locations")
 	}

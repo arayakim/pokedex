@@ -6,10 +6,10 @@ import (
 	"github.com/arayakim/pokedex/internal/pokeapi"
 )
 
-func commandMapB(cfg *config) error {
+func commandMapB(cfg *config, args ...string) error {
 	if cfg.previous == nil {
 		fmt.Println("you're on the first page")
-    	return nil
+		return nil
 	}
 
 	areas, err := pokeapi.GetLocationAreas(*cfg.previous)
