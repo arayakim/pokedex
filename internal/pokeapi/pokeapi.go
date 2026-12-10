@@ -31,6 +31,11 @@ type LocationAreaResponse struct {
 	} `json:"pokemon_encounters"`
 }
 
+type Pokemon struct {
+	Name           string `json:"name"`
+	BaseExperience int    `json:"base_experience"`
+}
+
 func GetLocationAreas(url string) (LocationAreasResponse, error) {
 	if data, ok := cache.Get(url); ok {
 		response := LocationAreasResponse{}
@@ -103,4 +108,42 @@ func GetLocationArea(name string) (LocationAreaResponse, error) {
 	cache.Add(url, body)
 
 	return response, nil
+}
+
+func GetPokemon(name string) (Pokemon, error) {
+	url := "https://pokeapi.co/api/v2/pokemon/" + name
+
+	if data, ok := cache.Get(url); ok {
+		pokemon := Pokemon{}
+		err := json.Unmarshal(data, &pokemon)
+		if err != nil {
+			return Pokemon{}, err
+		}
+		return pokemon, nil
+	}
+
+	res, err := http.Get(url)
+	if err != nil {
+		return Pokemon{}, err
+	}
+	defer res.Body.Close()
+
+	if res.StatusCode != http.StatusOK {
+		return Pokemon{}, fmt.Errorf("unexpected status code: %d", res.StatusCode)
+	}
+
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		return Pokemon{}, err
+	}
+
+	pokemon := Pokemon{}
+	err = json.Unmarshal(body, &pokemon)
+	if err != nil {
+		return Pokemon{}, err
+	}
+
+	cache.Add(url, body)
+
+	return pokemon, nil
 }

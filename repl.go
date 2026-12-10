@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/arayakim/pokedex/internal/pokeapi"
 )
 
 type cliCommand struct {
@@ -17,6 +19,7 @@ type config struct {
 	commands map[string]cliCommand
 	next     *string
 	previous *string
+	pokedex  map[string]pokeapi.Pokemon
 }
 
 func cleanInput(text string) []string {
@@ -55,6 +58,11 @@ func startRepl(cfg *config) {
 			name:        "explore",
 			description: "Explore a location area",
 			callback:    commandExplore,
+		},
+		"catch": {
+			name:        "catch",
+			description: "Catch a Pokemon",
+			callback:    commandCatch,
 		},
 	}
 	scanner := bufio.NewScanner(os.Stdin)
